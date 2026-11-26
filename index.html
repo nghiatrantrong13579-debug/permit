@@ -1,0 +1,490 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Maine Permit Practice</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: a highway-sign green header band, then one centered column that switches between home, quiz and result. */
+:root {
+  --bg: #eef2f0;
+  --surface: #ffffff;
+  --ink: #12201a;
+  --muted: #4d5f57;
+  --line: #cdd8d2;
+  --sign: #0a5c3c;
+  --sign-fg: #ffffff;
+  --ok: #0b6b43;
+  --ok-bg: #dff3e8;
+  --bad: #b3261e;
+  --bad-bg: #fbe3e0;
+  --pick-bg: #e3ecf8;
+  --pick-line: #3b64a8;
+  --font-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1612; --surface: #16211b; --ink: #e6efe9; --muted: #9db0a5; --line: #2a3a32;
+    --sign: #14804f; --sign-fg: #ffffff; --ok: #6fd9a1; --ok-bg: #123424;
+    --bad: #ff9a90; --bad-bg: #3d1b19; --pick-bg: #1b2a44; --pick-line: #86a9e6;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1612; --surface: #16211b; --ink: #e6efe9; --muted: #9db0a5; --line: #2a3a32;
+  --sign: #14804f; --sign-fg: #ffffff; --ok: #6fd9a1; --ok-bg: #123424;
+  --bad: #ff9a90; --bad-bg: #3d1b19; --pick-bg: #1b2a44; --pick-line: #86a9e6;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.55; margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--pick-line); outline-offset: 2px; }
+
+.band { background: var(--sign); color: var(--sign-fg); padding-block: 22px 20px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 22px); }
+.band-in { max-width: 760px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+.band h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(2rem, 6vw, 3rem); line-height: 1; letter-spacing: 0.01em; text-transform: uppercase; margin: 0; text-wrap: balance; }
+.band p { margin: 6px 0 0; font-size: 0.95rem; opacity: 0.92; }
+.facts { display: flex; gap: 10px; }
+.fact { border: 2px solid var(--sign-fg); border-radius: 8px; padding: 6px 12px; text-align: center; min-width: 78px; }
+.fact b { display: block; font-family: var(--font-display); font-size: 1.7rem; line-height: 1.05; font-weight: 700; }
+.fact span { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; }
+
+main { max-width: 760px; margin: 0 auto; padding-block: 24px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h2 { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; margin: 0 0 12px; }
+.modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 28px; }
+.mode { text-align: left; background: var(--surface); border: 2px solid var(--line); border-radius: 12px; padding: 16px 18px; min-width: 0; }
+.mode:hover { border-color: var(--sign); }
+.mode.primary { background: var(--sign); border-color: var(--sign); color: var(--sign-fg); }
+.mode strong { display: block; font-family: var(--font-display); font-size: 1.45rem; line-height: 1.15; text-transform: uppercase; letter-spacing: 0.02em; }
+.mode span { display: block; margin-top: 4px; font-size: 0.92rem; color: var(--muted); }
+.mode.primary span { color: var(--sign-fg); opacity: 0.9; }
+.best { color: var(--muted); font-size: 0.92rem; margin: -14px 0 24px; }
+.topics { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.topic { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; text-align: left; min-width: 0; }
+.topic:hover { border-color: var(--sign); }
+.topic .n { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 0.88rem; white-space: nowrap; }
+.note { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; }
+.note a { color: inherit; }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; font-size: 0.9rem; color: var(--muted); }
+.back { background: none; border: 0; padding: 6px 0; text-decoration: underline; color: var(--muted); }
+.bar { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin-bottom: 20px; }
+.bar i { display: block; height: 100%; width: 0; background: var(--sign); transition: width 0.25s; }
+.tag { display: inline-block; font-size: 0.74rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.q { font-size: 1.2rem; font-weight: 600; line-height: 1.4; margin: 0 0 16px; text-wrap: pretty; max-width: 65ch; }
+.opts { display: grid; gap: 10px; }
+.opt { display: flex; gap: 12px; align-items: flex-start; text-align: left; background: var(--surface); border: 2px solid var(--line); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+.opt:hover:not(:disabled) { border-color: var(--sign); }
+.opt:disabled { cursor: default; }
+.opt .k { flex: none; width: 1.7rem; height: 1.7rem; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-weight: 600; font-size: 0.85rem; }
+.opt .t { min-width: 0; overflow-wrap: anywhere; padding-top: 1px; }
+.opt .mark { margin-left: auto; font-weight: 700; flex: none; }
+.opt.picked { background: var(--pick-bg); border-color: var(--pick-line); }
+.opt.right { background: var(--ok-bg); border-color: var(--ok); }
+.opt.right .mark { color: var(--ok); }
+.opt.wrong { background: var(--bad-bg); border-color: var(--bad); }
+.opt.wrong .mark { color: var(--bad); }
+.why { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.why b { font-weight: 600; }
+.next { margin-top: 16px; background: var(--sign); color: var(--sign-fg); border: 0; border-radius: 10px; padding: 12px 22px; font-weight: 600; }
+.next:hover { filter: brightness(1.1); }
+
+.score { background: var(--surface); border: 2px solid var(--line); border-radius: 14px; padding: 20px; margin-bottom: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.score .big { font-family: var(--font-display); font-size: 3.4rem; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.score.pass { border-color: var(--ok); }
+.score.fail { border-color: var(--bad); }
+.score .verdict { font-weight: 600; font-size: 1.1rem; }
+.score p { margin: 2px 0 0; color: var(--muted); }
+.row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+.btn { background: var(--surface); border: 2px solid var(--line); border-radius: 10px; padding: 10px 18px; font-weight: 600; }
+.btn.fill { background: var(--sign); border-color: var(--sign); color: var(--sign-fg); }
+.rev { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 10px; }
+.rev p { margin: 0 0 6px; }
+.rev .yours { color: var(--bad); }
+.rev .ans { color: var(--ok); }
+.rev small { color: var(--muted); display: block; margin-top: 6px; font-size: 0.92rem; }
+@media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+</style>
+
+<header class="band">
+  <div class="band-in">
+    <div>
+      <h1>Maine Permit Practice</h1>
+      <p>Ôn thi lý thuyết lái xe của Maine BMV</p>
+    </div>
+    <div class="facts" aria-label="Thông tin bài thi thật">
+      <div class="fact"><b>30</b><span>câu hỏi</span></div>
+      <div class="fact"><b>24</b><span>câu để đạt</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="home">
+    <div class="modes">
+      <button class="mode primary" id="start-exam" type="button">
+        <strong>Thi thử 30 câu</strong>
+        <span>Trộn ngẫu nhiên từ cả ngân hàng câu hỏi. Chỉ xem đáp án khi nộp bài, đạt khi đúng 24 câu trở lên.</span>
+      </button>
+      <button class="mode" id="start-all" type="button">
+        <strong>Ôn tất cả, có giải thích</strong>
+        <span>Chọn xong là thấy đúng sai và lý do ngay. Phù hợp khi mới học.</span>
+      </button>
+    </div>
+    <p class="best" id="best" hidden></p>
+    <h2>Ôn theo chủ đề</h2>
+    <div class="topics" id="topics"></div>
+    <p class="note">
+      Câu hỏi được soạn dựa trên Maine Driver's License Manual và luật giao thông của Maine (Maine Revised Statutes Title 29-A), không phải đề thi thật. Đề thi dùng tiếng Anh nên câu hỏi ở đây cũng để tiếng Anh, phần giải thích bằng tiếng Việt. Số liệu có thể thay đổi, hãy đối chiếu với
+      <a href="https://www.maine.gov/sos/bmv/licenses/motoristhandbook.html" target="_blank" rel="noopener">sách hướng dẫn chính thức</a>
+      và
+      <a href="https://www.maine.gov/sos/bmv/driver-licenses-and-ids/car-license/drivers-license-exam" target="_blank" rel="noopener">trang thông tin bài thi</a>
+      của BMV trước khi đi thi.
+    </p>
+  </section>
+
+  <section id="quiz" hidden>
+    <div class="top">
+      <button class="back" id="quit" type="button">Thoát về trang chính</button>
+      <span id="counter" aria-live="polite"></span>
+    </div>
+    <div class="bar" aria-hidden="true"><i id="fill"></i></div>
+    <span class="tag" id="qtag"></span>
+    <p class="q" id="qtext"></p>
+    <div class="opts" id="opts"></div>
+    <div class="why" id="why" hidden></div>
+    <button class="next" id="next" type="button" hidden>Câu tiếp theo</button>
+  </section>
+
+  <section id="result" hidden>
+    <div class="score" id="scorebox">
+      <div class="big" id="scorenum"></div>
+      <div>
+        <div class="verdict" id="verdict"></div>
+        <p id="scoresub"></p>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn fill" id="again" type="button">Làm lại</button>
+      <button class="btn" id="home-btn" type="button">Về trang chính</button>
+    </div>
+    <h2 id="revtitle"></h2>
+    <div id="review"></div>
+  </section>
+</main>
+
+<script>
+/* Each entry: [topic, question, [correct answer first, then three wrong ones], Vietnamese explanation]. Options are shuffled at runtime. */
+var TOPICS = {
+  sp: "Tốc độ",
+  dr: "Rượu bia và chất kích thích",
+  lc: "Giấy phép và luật chung",
+  rd: "Quy tắc lái xe an toàn",
+  sg: "Biển báo và vạch kẻ",
+  vh: "Xe, đăng ký và bảo hiểm",
+  ds: "Sức khỏe và sự tập trung",
+  pr: "Trước khi lái và điều khiển xe",
+  em: "Tình huống khẩn cấp và thời tiết"
+};
+var Q = [
+  ["sp","Unless a different limit is posted, what is the maximum speed in a Maine school zone during recess or when children are arriving or leaving?",["15 mph","10 mph","20 mph","25 mph"],"Khu vực trường học tối đa 15 mph khi có giờ ra chơi, hoặc lúc học sinh vào lớp và tan học."],
+  ["sp","Unless otherwise posted, the maximum speed in a business or residential district in Maine is:",["25 mph","20 mph","30 mph","35 mph"],"Khu thương mại và khu dân cư mặc định tối đa 25 mph nếu không có biển khác."],
+  ["sp","Unless otherwise posted, the maximum speed on other public ways in Maine is:",["45 mph","35 mph","40 mph","55 mph"],"Các đường công cộng còn lại mặc định tối đa 45 mph nếu không có biển khác."],
+  ["sp","When your speed doubles, your braking distance becomes:",["About four times as long","Twice as long","About the same","Half as long"],"Tốc độ tăng gấp đôi thì quãng đường phanh dài gấp khoảng 4 lần. Đây là lý do chạy nhanh nguy hiểm hơn người ta tưởng."],
+  ["sp","The posted speed limit is the maximum speed under:",["Good conditions. You must go slower in rain, fog or snow","Any conditions, so you may always drive at it","Daytime conditions only","Highway driving only"],"Biển tốc độ là mức tối đa khi điều kiện tốt. Trời mưa, sương mù, tuyết hoặc đường trơn thì phải chạy chậm hơn."],
+  ["sp","In a Maine work zone, speed limits are often reduced and traffic fines are:",["Doubled","Waived for the first offense","The same as elsewhere","Cut in half"],"Trong khu vực thi công, tốc độ thường bị hạ xuống và tiền phạt bị nhân đôi."],
+
+  ["dr","What is the legal blood alcohol concentration (BAC) limit for a driver age 21 or older in Maine?",["0.08%","0.04%","0.10%","0.02%"],"Người từ 21 tuổi trở lên: giới hạn 0.08%."],
+  ["dr","What is the BAC limit for a driver under 21 in Maine?",["0.00%, a zero tolerance law","0.02%","0.04%","0.08%"],"Maine áp dụng zero tolerance với người dưới 21 tuổi, tức là 0.00%."],
+  ["dr","What is the BAC limit for a commercial driver in Maine?",["0.04%","0.08%","0.02%","0.00%"],"Tài xế thương mại: giới hạn 0.04%."],
+  ["dr","Under Maine's implied consent law, a driver who is lawfully asked to take a chemical test:",["Has already agreed to take it by driving, and refusing can lead to license suspension","May refuse with no penalty","May refuse if the officer has no witness","Only has to take it after being arrested and convicted"],"Lái xe ở Maine nghĩa là bạn đã đồng ý làm xét nghiệm nồng độ cồn khi cảnh sát yêu cầu hợp pháp. Từ chối có thể bị đình chỉ bằng lái."],
+  ["dr","What is the only thing that sobers a person up?",["Time","A cold shower","Black coffee","Fresh air"],"Chỉ có thời gian mới giúp cơ thể đào thải cồn. Cà phê, tắm nước lạnh hay hít khí trời không làm bạn tỉnh nhanh hơn."],
+  ["dr","Which of these contains about the same amount of alcohol as the others?",["A 12 oz beer, a 5 oz glass of wine and 1.5 oz of liquor","Only the 12 oz beer","Only the 1.5 oz of liquor","None of them contain alcohol that affects driving"],"Một lon bia 12 oz, ly rượu vang 5 oz và 1.5 oz rượu mạnh đều có lượng cồn gần như nhau."],
+  ["dr","Driving after taking a prescription medicine that makes you drowsy is:",["Dangerous and can be charged as impaired driving","Fine, because a doctor prescribed it","Legal as long as you drive slowly","Only a problem if you also drink alcohol"],"Thuốc có toa vẫn có thể làm giảm khả năng lái xe. Lái xe khi bị ảnh hưởng bởi thuốc cũng bị xử lý như lái xe khi say."],
+
+  ["lc","What is the minimum age to apply for a learner's permit in Maine?",["15","14","16","17"],"Tuổi tối thiểu để xin learner's permit ở Maine là 15."],
+  ["lc","An applicant under 18 who wants a permit must first:",["Complete an approved driver education course","Hold a license from another state","Pass a road test","Own a vehicle"],"Người dưới 18 tuổi phải hoàn thành khóa driver education được duyệt trước khi xin permit."],
+  ["lc","A new Maine resident with a valid license from another state must apply for a Maine license within:",["30 days","10 days","90 days","1 year"],"Người mới chuyển đến Maine phải đổi sang bằng Maine trong vòng 30 ngày kể từ khi định cư."],
+  ["lc","On the Maine knowledge test, how many questions must you answer correctly to pass?",["24 out of 30","20 out of 30","28 out of 30","30 out of 30"],"Bài thi có 30 câu, cần đúng ít nhất 24 câu (80%)."],
+  ["lc","Which three parts must new drivers complete to earn a Maine license?",["Written exam, vision screening and road test","Written exam, parking test and eye exam","Road test, medical exam and written exam","Vision screening, fitness test and road test"],"Ba phần gồm bài thi viết, kiểm tra thị lực và bài thi lái xe thực tế."],
+  ["lc","In Maine, children under 12 years old must be properly secured:",["In the back seat","In the front seat with the airbag off","Anywhere in the vehicle","Only on long trips"],"Trẻ dưới 12 tuổi phải được cài đai đúng cách và ngồi ở ghế sau."],
+  ["lc","A driver with a learner's permit, or any driver under 18, may use a mobile phone while driving:",["Not at all, including hands-free","Only hands-free","Only at red lights","Only for navigation while moving"],"Người có learner's permit hoặc dưới 18 tuổi không được dùng điện thoại khi lái xe, kể cả loại rảnh tay."],
+  ["lc","Maine law on hand-held phone use while driving:",["It is prohibited for all drivers","It is allowed for drivers over 21","It is allowed on highways","It is prohibited only in school zones"],"Maine cấm mọi tài xế cầm điện thoại khi lái xe, và cảnh sát có thể dừng xe chỉ vì lỗi này."],
+  ["lc","Maine law requires seat belts to be worn by:",["All occupants of the vehicle","The driver only","The driver and front passenger only","Passengers under 18 only"],"Mọi người trên xe đều phải thắt dây an toàn đúng cách."],
+
+  ["rd","A school bus has stopped with its red lights flashing. You are approaching from either direction. You must:",["Stop before reaching the bus and wait until it moves or the driver signals you on","Slow down and pass carefully","Stop only if you are behind the bus","Honk and pass on the left"],"Khi xe buýt trường học dừng và nháy đèn đỏ, xe từ cả hai hướng phải dừng lại trước xe buýt cho đến khi nó chạy tiếp hoặc tài xế ra hiệu cho đi."],
+  ["rd","Two vehicles arrive at a four-way stop at the same time. Who goes first?",["The driver on the right","The driver on the left","The larger vehicle","The faster vehicle"],"Khi hai xe đến cùng lúc, xe bên phải được đi trước."],
+  ["rd","When turning left at an intersection with no arrow, you must yield to:",["Oncoming traffic and pedestrians","Pedestrians only","No one if you signal","Only vehicles behind you"],"Rẽ trái phải nhường xe chạy ngược chiều và người đi bộ."],
+  ["rd","A pedestrian is in a crosswalk in your path. You should:",["Stop and let the pedestrian cross","Honk to warn them","Speed up to pass first","Drive around them"],"Luôn dừng và nhường người đi bộ đang băng qua vạch đi bộ."],
+  ["rd","An emergency vehicle with flashing lights and a siren approaches from behind. You should:",["Pull to the right edge of the road and stop","Speed up to get out of the way","Stop in the middle of your lane","Pull to the left and stop"],"Tấp sát lề phải và dừng lại cho xe khẩn cấp đi qua."],
+  ["rd","Approaching a stopped emergency vehicle with its lights flashing on the side of the road, you should:",["Move over a lane if it is safe, or slow down","Keep the same speed","Speed up to pass quickly","Stop behind it and wait"],"Luật Move Over yêu cầu bạn chuyển sang làn khác nếu an toàn, hoặc giảm tốc độ khi đi qua xe khẩn cấp đang đậu."],
+  ["rd","When entering a roundabout, you must:",["Yield to traffic already in the circle and enter to the right","Stop and wait for all traffic to clear","Enter first if you are going straight","Drive around it clockwise"],"Nhường xe đang ở trong vòng xuyến, rồi rẽ phải để nhập vào. Xe trong vòng xuyến chạy ngược chiều kim đồng hồ."],
+  ["rd","A safe following distance in good conditions is at least:",["3 seconds behind the vehicle ahead","1 second","A car length per 10 mph, no matter the weather","Whatever keeps other cars from cutting in"],"Quy tắc 3 giây: chọn một mốc cố định, xe phía trước đi qua rồi bạn đếm, bạn chỉ đến mốc đó sau ít nhất 3 giây. Trời xấu thì tăng thêm."],
+  ["rd","When passing a bicyclist on the road in Maine, you must leave at least:",["3 feet","1 foot","6 feet","No set distance"],"Maine yêu cầu chừa ít nhất 3 feet khi vượt xe đạp."],
+  ["rd","Your car starts to hydroplane on a wet road. What should you do?",["Ease off the gas and steer straight without braking hard","Brake as hard as you can","Accelerate to regain grip","Turn the wheel sharply"],"Nhả ga từ từ, giữ vô lăng thẳng và tránh phanh gấp cho đến khi bánh xe bám đường lại."],
+  ["rd","Your car skids on ice. You should:",["Ease off the gas and steer in the direction you want the car to go","Slam on the brakes","Steer opposite to the skid","Accelerate out of it"],"Nhả ga, không đạp phanh gấp, và đánh lái theo hướng bạn muốn xe đi."],
+  ["rd","Why are moose especially dangerous to hit on Maine roads?",["Their tall bodies often come through the windshield","They always run toward cars","They are small and hard to see","They only cross on highways"],"Moose cao và nặng, thân nó thường đập vào kính chắn gió thay vì bị hất lên mui xe. Hãy giảm tốc ở vùng có moose, nhất là lúc chạng vạng và ban đêm."],
+  ["rd","You feel drowsy while driving. The best choice is to:",["Pull over somewhere safe and rest","Open the window and turn the radio up","Drink coffee and keep going","Drive faster to finish sooner"],"Chỉ có ngủ mới hết buồn ngủ. Tấp xe vào chỗ an toàn và nghỉ."],
+  ["rd","You may turn right on a red light in Maine:",["After a full stop, unless a sign prohibits it","Without stopping if no one is coming","Never","Only at night"],"Được rẽ phải khi đèn đỏ sau khi dừng hẳn, trừ khi có biển cấm."],
+  ["rd","A flashing red traffic light means:",["Stop, then go when it is safe, like a stop sign","Slow down and proceed","The signal is broken, so drive through","Stop until the light turns green"],"Đèn đỏ nhấp nháy được xử lý như biển Stop: dừng hẳn, nhường đường, rồi đi khi an toàn."],
+  ["rd","A flashing yellow traffic light means:",["Slow down and proceed with caution","Stop completely","Speed up to clear the intersection","Yield to cross traffic only"],"Đèn vàng nhấp nháy: giảm tốc và chú ý quan sát."],
+  ["rd","At a railroad crossing, the red lights are flashing and the gate is down. You should:",["Stop and wait until the gate rises and the lights stop","Go around the gate if no train is visible","Cross quickly","Stop only if you hear a horn"],"Không bao giờ vượt rào chắn hoặc cố chạy trước tàu. Đợi đến khi rào nâng lên và đèn tắt."],
+  ["rd","You should dim your high beams when:",["Approaching an oncoming vehicle or following another vehicle closely","You are driving in a town only","It is raining only","Your speed is under 25 mph"],"Hạ đèn pha khi có xe ngược chiều hoặc khi bạn đang chạy sát phía sau xe khác để không làm lóa mắt người lái."],
+  ["rd","Before changing lanes you should:",["Signal, check your mirrors and look over your shoulder","Signal and move over immediately","Check only the rearview mirror","Speed up first"],"Bật xi nhan, nhìn gương, rồi quay đầu nhìn điểm mù trước khi chuyển làn."],
+
+  ["sg","An eight-sided (octagon) red sign means:",["Stop","Yield","Do not enter","Railroad crossing"],"Hình bát giác màu đỏ luôn là biển Stop."],
+  ["sg","A downward-pointing triangle sign means:",["Yield","Stop","No passing","School crossing"],"Tam giác chĩa xuống là biển Yield, nghĩa là nhường đường."],
+  ["sg","A diamond-shaped sign generally:",["Warns of a hazard or condition ahead","Gives a regulation such as the speed limit","Shows a service such as gas or lodging","Marks a school zone"],"Biển hình thoi là biển cảnh báo nguy hiểm hoặc tình huống phía trước."],
+  ["sg","A round yellow sign with an X and the letters RR means:",["A railroad crossing is ahead","A roundabout is ahead","No passing","A rest area is ahead"],"Biển tròn vàng có chữ RR báo phía trước có đường ray xe lửa."],
+  ["sg","A five-sided (pentagon) sign marks:",["A school zone or school crossing","A railroad crossing","A work zone","A hospital"],"Biển hình ngũ giác báo khu vực trường học hoặc nơi học sinh băng qua đường."],
+  ["sg","Orange signs are used for:",["Construction and work zones","Hospitals and services","Recreation areas","School zones"],"Màu cam dành cho khu vực thi công và bảo trì đường."],
+  ["sg","A white rectangular sign with black letters, such as SPEED LIMIT 35, is:",["A regulatory sign you must obey","A warning sign","A guide sign","A service sign"],"Biển chữ nhật trắng chữ đen là biển quy định, bắt buộc tuân thủ."],
+  ["sg","A sideways triangle (pennant) sign on the left side of the road marks:",["The start of a no-passing zone","A school crossing","A yield zone","A railroad crossing"],"Biển hình cờ đuôi nheo đặt bên trái đường báo bắt đầu khu vực cấm vượt."],
+  ["sg","A solid yellow line on your side of a double yellow line means:",["You may not pass","You may pass if the road is clear","You may pass only at night","It marks the edge of the road"],"Vạch vàng liền ở phía bạn nghĩa là cấm vượt."],
+  ["sg","Two solid yellow lines in the center of the road mean:",["Passing is not allowed in either direction","Passing is allowed for both directions","Passing is allowed for the faster car","The road is closed"],"Hai vạch vàng liền: cả hai chiều đều không được vượt."],
+  ["sg","A broken white line between two lanes going the same direction means:",["You may change lanes when it is safe","You may never change lanes","The lane ends ahead","Passing is prohibited"],"Vạch trắng đứt cho phép chuyển làn khi an toàn."],
+  ["sg","Blue signs with symbols show:",["Services such as gas, food and lodging","Construction","Warnings","Speed limits"],"Biển xanh dương cho biết dịch vụ như trạm xăng, nhà hàng, khách sạn, bệnh viện."],
+  ["sg","A red and white WRONG WAY sign means:",["You are driving against traffic and must stop and back out safely","Yield to oncoming traffic","The road is closed ahead","One lane ends ahead"],"Bạn đang đi ngược chiều. Dừng lại và lùi ra khỏi đường một cách an toàn."],
+  ["sg","A solid green arrow signal means:",["Go in the direction of the arrow, yielding to vehicles and pedestrians already in the intersection","Stop and wait","Yield to all traffic","Turn only after stopping"],"Mũi tên xanh cho phép đi theo hướng mũi tên, nhưng vẫn phải nhường xe và người đi bộ còn đang ở trong giao lộ."],
+
+  /* ===== Câu hỏi bổ sung ===== */
+  ["sp","When approaching within 50 feet of an intersection where your view is blocked, the maximum speed is:",["15 mph","25 mph","10 mph","35 mph"],"Khi tầm nhìn vào giao lộ bị che khuất, tối đa 15 mph."],
+  ["sp","In Maine, school opening and closing hours (when the 15 mph school zone limit applies) are:",["30 minutes before to 30 minutes after school starts and ends","Only while a school bus is loading","One hour before and after school","7 a.m. to 9 a.m. only"],"Giờ vào và tan học tính từ 30 phút trước đến 30 phút sau lúc bắt đầu và kết thúc ngày học."],
+  ["sp","Driving 30 mph or more over the speed limit in Maine is:",["A crime that can also lead to a 30-day license suspension","A minor infraction with no license penalty","Only a warning for a first offense","Legal on the Interstate"],"Chạy quá tốc độ từ 30 mph trở lên là tội hình sự (Class E) và có thể bị đình chỉ bằng 30 ngày."],
+  ["sp","Driving much slower than the posted minimum speed on a road is:",["Not allowed unless necessary for safe operation","Always allowed if you use hazard lights","Safer than keeping up with traffic","Allowed in the left lane"],"Đi quá chậm cũng gây nguy hiểm, và vi phạm biển tốc độ tối thiểu trừ khi cần thiết để an toàn."],
+  ["sp","Your total stopping distance is made up of:",["Perception, reaction and braking distance","Braking distance only","Reaction distance only","Following and passing distance"],"Quãng đường dừng gồm: nhận ra nguy hiểm, phản ứng, rồi phanh."],
+
+  ["dr","A first OUI conviction with a BAC of 0.08% to 0.14% means loss of license for at least:",["150 days","30 days","90 days","1 day"],"Lần đầu bị kết án OUI: mất bằng ít nhất 150 ngày, phạt tiền ít nhất $500, phải học chương trình về rượu và chất kích thích."],
+  ["dr","After a first OUI conviction, your reinstated license is conditional for one year. During that time:",["Driving with any amount of alcohol gets it suspended","You may drink up to 0.04%","Only a 0.08% level matters","The condition applies only at night"],"Bằng có điều kiện: lái xe có bất kỳ lượng cồn nào cũng bị đình chỉ 1 năm."],
+  ["dr","Under Maine's open container law, which of these is illegal?",["A passenger in the passenger area holding an open alcoholic drink","An unopened bottle in the back seat","An open container locked in the trunk","A sealed six-pack on the floor"],"Cấm uống hoặc cầm chai rượu đã mở trong khu vực hành khách. Chai chưa mở hoặc để trong cốp xe thì không vi phạm."],
+  ["dr","You refuse a chemical test but are later found not guilty of OUI. Your administrative suspension for refusing:",["Still stays in effect","Is cancelled automatically","Is cut to one day","Applies only to commercial drivers"],"Án đình chỉ vì từ chối xét nghiệm vẫn còn hiệu lực dù sau đó bạn không bị kết tội OUI."],
+  ["dr","A driver under 21 found driving with any amount of alcohol will lose their license for at least:",["One year","30 days","Six months","10 days"],"Dưới 21 tuổi mà lái xe có cồn: mất bằng ít nhất 1 năm."],
+  ["dr","If you are charged with impaired driving after taking a legal prescription or over-the-counter drug, the medicine:",["Is not a defense in court","Is a full defense","Lowers the penalty automatically","Is ignored only if you carry the prescription"],"Thuốc có toa hay không cần toa không phải là lý do để được miễn trách nhiệm."],
+  ["dr","A driver in a fatal crash who refuses a required chemical test faces:",["A one-year license suspension","A warning only","A $10 fine","No penalty if they were not drinking"],"Tài xế trong vụ tai nạn chết người bắt buộc phải làm xét nghiệm. Từ chối bị đình chỉ bằng 1 năm."],
+
+  ["lc","A Maine learner's permit is generally valid for:",["2 years","6 months","1 year","5 years"],"Learner's permit thường có hiệu lực 2 năm."],
+  ["lc","A learner's permit holder must be accompanied by a licensed driver who is at least:",["20 years old and licensed for 2 years","18 years old and licensed for 1 year","21 years old and licensed for 5 years","16 years old with any license"],"Người đi cùng phải từ 20 tuổi, có bằng ít nhất 2 năm, và ngồi ngay ghế bên cạnh."],
+  ["lc","Before a road test, a permit holder under 21 must hold the permit 6 months and complete at least:",["70 hours of driving, including 10 hours at night","40 hours, including 5 at night","50 hours, including 10 at night","100 hours, including 20 at night"],"Dưới 21 tuổi: giữ permit 6 tháng và lái ít nhất 70 giờ, trong đó 10 giờ ban đêm."],
+  ["lc","For the first 270 days after passing the road test, a driver under 18 may not drive between:",["12 a.m. and 5 a.m.","10 p.m. and 6 a.m.","11 p.m. and 5 a.m.","12 a.m. and 6 a.m."],"Người dưới 18 trong 270 ngày đầu cũng không được dùng điện thoại, và không chở người ngoài gia đình (trừ khi có người lớn đủ điều kiện đi cùng)."],
+  ["lc","A first license issued to a person under 21 is provisional for:",["Two years","One year","Six months","Three years"],"Bằng đầu tiên dưới 21 tuổi là bằng tạm 2 năm. Vi phạm giao thông trong thời gian này bị đình chỉ 30 ngày."],
+  ["lc","In Maine's point system, you get a warning at 6 points. A suspension occurs at:",["12 points","8 points","10 points","15 points"],"Từ 12 điểm trở lên bị đình chỉ bằng. Điểm bị xóa sau 1 năm."],
+  ["lc","Completing the Maine Driving Dynamics Course deducts how many points?",["3 points","1 point","6 points","12 points"],"Khóa 5 giờ này trừ 3 điểm, chỉ được tính một lần trong mỗi 12 tháng."],
+  ["lc","You must notify the BMV of a change of name or address within:",["30 days","7 days","60 days","6 months"],"Phải báo BMV trong vòng 30 ngày."],
+  ["lc","Lending your driver's license to another person is:",["Illegal and can lead to suspension","Allowed for family members","Allowed if they are also licensed","Allowed for one day"],"Cho người khác mượn bằng lái là vi phạm pháp luật."],
+  ["lc","With an approved driver education course, the minimum age for a Maine driver's license is:",["16","15","17","18"],"Có học lái xe được duyệt thì từ 16 tuổi. Nếu chưa học thì phải đủ 18 tuổi."],
+  ["lc","For an adult with a full license, a phone call while driving is allowed only if:",["The phone is hands-free and not held in your hand or at your ear","You hold it briefly at red lights","It is on speaker but held in your lap","The call is from a family member"],"Chỉ được dùng chế độ rảnh tay, điện thoại gắn cố định trên xe, không cầm trên tay."],
+  ["lc","Failing to appear in court for a traffic summons results in:",["License suspension until you appear or pay the fine","Nothing for a first offense","A warning letter only","A 5-point deduction"],"Không ra tòa hoặc không nộp phạt là một trong những lý do phổ biến nhất khiến bị đình chỉ bằng."],
+
+  ["vh","After becoming a Maine resident, you must apply for a Maine vehicle registration within:",["30 days","10 days","90 days","1 year"],"Phải đăng ký xe ở Maine trong vòng 30 ngày kể từ khi định cư."],
+  ["vh","How often must a Maine-registered vehicle be inspected?",["Once a year","Every two years","Every six months","Only when sold"],"Xe phải kiểm định mỗi năm tại trạm kiểm định được chỉ định."],
+  ["vh","Maine law requires every owner and operator of a motor vehicle to:",["Carry liability insurance and show proof when asked","Insure only new vehicles","Carry insurance only on highways","Have insurance only if under 25"],"Bảo hiểm trách nhiệm là bắt buộc, và phải xuất trình khi cảnh sát yêu cầu."],
+  ["vh","Where should you keep your vehicle's certificate of title?",["In a safe place, never in the vehicle","In the glove box","Under the seat","In the trunk"],"Giấy chủ quyền (title) phải cất nơi an toàn, không để trong xe."],
+  ["vh","The minimum tire tread depth required to pass Maine inspection is:",["2/32 of an inch","4/32 of an inch","1/32 of an inch","1/2 inch"],"Lốp phải còn gai ít nhất 2/32 inch và không bị cắt, rách."],
+  ["vh","For the road test, the vehicle you bring must be:",["Registered, inspected, with working doors and secured seats","Any vehicle owned by a friend, even unregistered","Only a new car","A rental with no insurance"],"Xe thi phải có đăng ký, kiểm định, cửa dùng được, ghế gắn chắc chắn, và bạn phải tự mang xe."],
+
+  ["ds","How often should you take a break on a long drive?",["Every 2 hours or 100 miles","Every 5 hours","Every 300 miles","Only when hungry"],"Nên nghỉ mỗi 2 giờ hoặc 100 miles, sớm hơn nếu có dấu hiệu mệt."],
+  ["ds","The three types of driver distraction are:",["Visual, manual and cognitive","Visual, audio and smell","Manual, verbal and physical","Mental, written and visual"],"Nhìn (visual), tay (manual), và tâm trí (cognitive). Nhắn tin gộp cả ba."],
+  ["ds","A micro-sleep while driving typically lasts about:",["4 to 5 seconds","30 seconds","1 minute","Less than 1 second"],"Chợp mắt 4–5 giây ở 55 mph đã đủ để xe lao đi một quãng rất xa."],
+  ["ds","While driving you should NOT:",["Wear headsets or ear buds","Keep the radio low","Wear seat belts","Secure loose items"],"Không đeo tai nghe khi lái xe vì sẽ không nghe còi hay còi hú."],
+  ["ds","You are angry or upset before a drive. The best choice is to:",["Cool off first or let someone else drive","Drive fast to calm down","Drive anyway because anger helps focus","Turn the music up loud"],"Cảm xúc ảnh hưởng đến khả năng quan sát và phản ứng. Hãy bình tĩnh lại hoặc nhờ người khác lái."],
+
+  ["pr","You should leave about how much space between your chest and the steering wheel?",["10 inches","2 inches","4 inches","20 inches"],"Chừa khoảng 10 inch để túi khí bung ra an toàn."],
+  ["pr","The recommended hand position on the steering wheel is:",["9 and 3, or 8 and 4","10 and 2 only","12 o'clock with both hands","One hand at the bottom"],"9–3 hoặc 8–4 giúp điều khiển tốt và tránh bị thương khi túi khí bung."],
+  ["pr","When backing up, you should go:",["No faster than a slow walk","At 10 mph","As fast as traffic allows","Only using the backup camera"],"Lùi chậm như đi bộ, nhìn qua cửa kính sau, đừng chỉ dựa vào camera."],
+  ["pr","A child under 2 years old should ride:",["Rear-facing in the back seat","Front-facing in the front seat","Front-facing in the back seat","On an adult's lap"],"Trẻ dưới 2 tuổi ngồi ghế an toàn quay mặt về phía sau, ở hàng ghế sau."],
+  ["pr","To warn drivers behind you that you are about to stop unexpectedly, you should:",["Tap the brake pedal three or four times","Flash your high beams","Honk the horn","Switch lanes"],"Nhấp phanh vài lần để đèn phanh báo cho xe phía sau."],
+
+  ["rd","Drivers already traveling on an interstate highway, compared with those entering by ramp:",["Have the right-of-way","Must yield to ramp traffic","Must stop","Must slow down to 25 mph"],"Xe đang chạy trên interstate được ưu tiên, xe vào từ đường dẫn phải nhập làn an toàn."],
+  ["rd","At a railroad crossing with flashing lights or a lowered gate, you must stop:",["15 to 50 feet from the nearest rail","On the tracks","Within 5 feet of the gate","Anywhere before the lights"],"Dừng cách ray gần nhất từ 15 đến 50 feet, và không được đi tiếp cho tới khi an toàn."],
+  ["rd","After passing another vehicle on the left, you must return to your lane before:",["Coming within 100 feet of an oncoming vehicle","Reaching the next sign","Going 55 mph","Passing a third vehicle"],"Phải trở lại làn phải trước khi cách xe ngược chiều chưa đến 100 feet."],
+  ["rd","Before opening your car door on the side of moving traffic, you must:",["Make sure it is safe and will not interfere with traffic","Open it quickly","Honk first","Do nothing special"],"Chỉ mở cửa khi an toàn, tránh va vào xe hoặc xe đạp đang chạy tới."],
+  ["rd","When you come up behind a working snowplow, you should:",["Stay well back and be patient","Pass quickly on the right","Follow closely","Flash your high beams"],"Xe cào tuyết bị che tầm nhìn và tung tuyết. Giữ khoảng cách và đừng vượt liều."],
+  ["rd","A bright orange triangle on the back of a vehicle means:",["A slow-moving vehicle","A police vehicle","A school bus","A disabled vehicle only"],"Hình tam giác cam báo xe chạy chậm như máy kéo hoặc xe ngựa kéo."],
+  ["rd","Around large trucks, which statement is true?",["If you cannot see the truck's mirrors, the driver cannot see you","Trucks stop faster than cars","Trucks have no blind spots","Stay beside the truck to pass quickly"],"Xe tải có điểm mù lớn (No-Zone). Đừng chạy ngang hoặc quá sát phía sau."],
+  ["rd","Under Maine law, you may not use your horn:",["Unnecessarily","At any time","Near bicycles only","In daytime"],"Chỉ bấm còi khi thật sự cần thiết, ví dụ để cảnh báo."],
+
+  ["em","A front tire blows out while you are driving. You should:",["Hold the wheel firmly, ease off the gas and brake gently","Brake hard immediately","Speed up","Turn the wheel sharply"],"Giữ chặt vô lăng, nhả ga, và phanh nhẹ khi xe đã chạy chậm lại."],
+  ["em","Your gas pedal sticks. You should:",["Shift to neutral, brake and steer to a safe place","Turn off the engine at highway speed and steer","Keep driving until it frees","Pump the gas pedal"],"Về số N (neutral), đạp phanh, rồi tấp xe vào chỗ an toàn."],
+  ["em","Your car stalls on railroad tracks and a train is coming. You should:",["Get everyone out and move away from the tracks","Stay in the car and keep trying to start it","Lock the doors","Wait for a tow truck"],"Rời xe ngay, đi ra xa đường ray, rồi báo khẩn cấp."],
+  ["em","If your vehicle plunges into water, you should:",["Stay calm, unbuckle and escape through a window","Wait until the car fills before opening the door","Call a friend first","Open the door immediately"],"Cửa thường không mở được vì áp lực nước. Thoát ra bằng cửa sổ càng sớm càng tốt."],
+  ["em","Your right wheels drop off the pavement edge. You should:",["Ease off the gas, grip the wheel and steer back gently when safe","Jerk the wheel back at once","Brake hard","Speed up"],"Nhả ga, giữ chắc vô lăng, rồi từ từ đánh lái trở lại mặt đường khi an toàn."],
+  ["em","After a crash that injures someone, you must:",["Stop, give your information and help the injured","Leave if it was not your fault","Move your car and drive away","Wait one day to report"],"Phải dừng lại, trao đổi thông tin, giúp người bị thương. Bỏ chạy là tội hình sự."],
+  ["em","In fog, you should drive with:",["Low beam headlights","High beams","Only parking lights","Hazard lights only"],"Đèn pha chiếu cao phản xạ vào sương mù, làm bạn nhìn kém hơn."],
+  ["em","In freezing weather, which part of the road tends to ice up first?",["Bridges and overpasses","Straight flat roads","Roads under trees","Roads with new asphalt"],"Cầu và cầu vượt lạnh nhanh hơn vì không khí lạnh bao quanh cả hai phía."],
+
+  ["sg","A red circle with a diagonal slash over a symbol means:",["That action is prohibited","Yield ahead","Construction ahead","Rest area"],"Vòng tròn đỏ gạch chéo nghĩa là cấm hành động trong hình."],
+  ["sg","A steady red X over a lane on an overhead signal means:",["Do not drive in that lane","The lane is for left turns only","The lane ends in 1 mile","Yield in that lane"],"X đỏ cố định: cấm đi vào làn đó."],
+  ["sg","A steady yellow traffic light means:",["Caution, the light is about to turn red","Speed up","Stop only if pedestrians are present","Go if clear"],"Đèn vàng: sắp đỏ, hãy giảm tốc để dừng."]
+];
+
+var EXAM_SIZE = 30, PASS_MARK = 24, BEST_KEY = "maine-permit-best";
+var $ = function (id) { return document.getElementById(id); };
+var state = { mode: "exam", topic: null, items: [], idx: 0, picks: [], locked: false };
+
+function shuffle(a) {
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function build(q) {
+  var opts = q[2].map(function (t, i) { return { t: t, c: i === 0 }; });
+  shuffle(opts);
+  return { topic: q[0], q: q[1], opts: opts, e: q[3] };
+}
+function show(id) {
+  ["home", "quiz", "result"].forEach(function (s) { $(s).hidden = s !== id; });
+  window.scrollTo(0, 0);
+}
+function readBest() {
+  try { return JSON.parse(localStorage.getItem(BEST_KEY) || "null"); } catch (e) { return null; }
+}
+function saveBest(score) {
+  try {
+    var b = readBest();
+    if (!b || score > b.score) localStorage.setItem(BEST_KEY, JSON.stringify({ score: score }));
+  } catch (e) {}
+}
+
+function renderHome() {
+  var box = $("topics");
+  box.innerHTML = "";
+  Object.keys(TOPICS).forEach(function (k) {
+    var n = Q.filter(function (q) { return q[0] === k; }).length;
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "topic";
+    b.innerHTML = "<span></span><span class='n'>" + n + " câu</span>";
+    b.firstChild.textContent = TOPICS[k];
+    b.addEventListener("click", function () { start("topic", k); });
+    box.appendChild(b);
+  });
+  var best = readBest();
+  var el = $("best");
+  if (best) {
+    el.hidden = false;
+    el.textContent = "Điểm thi thử cao nhất của bạn: " + best.score + "/" + EXAM_SIZE;
+  } else {
+    el.hidden = true;
+  }
+  show("home");
+}
+
+function start(mode, topic) {
+  state.mode = mode;
+  state.topic = topic || null;
+  var pool = Q.slice();
+  if (mode === "topic") pool = pool.filter(function (q) { return q[0] === topic; });
+  shuffle(pool);
+  if (mode === "exam") pool = pool.slice(0, EXAM_SIZE);
+  state.items = pool.map(build);
+  state.idx = 0;
+  state.picks = [];
+  show("quiz");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  var it = state.items[state.idx];
+  var total = state.items.length;
+  state.locked = false;
+  $("counter").textContent = "Câu " + (state.idx + 1) + " / " + total;
+  $("fill").style.width = (state.idx / total * 100) + "%";
+  $("qtag").textContent = TOPICS[it.topic];
+  $("qtext").textContent = it.q;
+  $("why").hidden = true;
+  $("next").hidden = true;
+  $("next").textContent = state.idx === total - 1 ? (state.mode === "exam" ? "Nộp bài" : "Xem kết quả") : "Câu tiếp theo";
+  var box = $("opts");
+  box.innerHTML = "";
+  it.opts.forEach(function (o, i) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "opt";
+    b.innerHTML = "<span class='k'></span><span class='t'></span><span class='mark'></span>";
+    b.children[0].textContent = "ABCD".charAt(i);
+    b.children[1].textContent = o.t;
+    b.addEventListener("click", function () { choose(i); });
+    box.appendChild(b);
+  });
+}
+
+function choose(i) {
+  if (state.locked) return;
+  state.locked = true;
+  var it = state.items[state.idx];
+  state.picks[state.idx] = i;
+  var btns = $("opts").children;
+  var instant = state.mode !== "exam";
+  for (var n = 0; n < btns.length; n++) {
+    btns[n].disabled = true;
+    if (instant) {
+      if (it.opts[n].c) { btns[n].classList.add("right"); btns[n].lastChild.textContent = "Đúng"; }
+      else if (n === i) { btns[n].classList.add("wrong"); btns[n].lastChild.textContent = "Sai"; }
+    } else if (n === i) {
+      btns[n].classList.add("picked");
+    }
+  }
+  if (instant) {
+    var w = $("why");
+    w.hidden = false;
+    w.innerHTML = "<b></b> <span></span>";
+    w.children[0].textContent = it.opts[i].c ? "Chính xác." : "Chưa đúng.";
+    w.children[1].textContent = it.e;
+  }
+  $("next").hidden = false;
+  $("next").focus({ preventScroll: true });
+}
+
+function finish() {
+  var total = state.items.length, score = 0, wrong = [];
+  state.items.forEach(function (it, k) {
+    if (it.opts[state.picks[k]].c) score++; else wrong.push(it);
+  });
+  var box = $("scorebox");
+  $("scorenum").textContent = score + "/" + total;
+  if (state.mode === "exam") {
+    var pass = score >= PASS_MARK;
+    box.className = "score " + (pass ? "pass" : "fail");
+    $("verdict").textContent = pass ? "Đạt" : "Chưa đạt";
+    $("scoresub").textContent = pass ? "Bạn đủ điểm đậu bài thi thật (cần " + PASS_MARK + "/" + EXAM_SIZE + ")." : "Cần ít nhất " + PASS_MARK + "/" + EXAM_SIZE + " để đậu. Xem lại các câu sai bên dưới rồi thử lại.";
+    saveBest(score);
+  } else {
+    var pct = Math.round(score / total * 100);
+    box.className = "score " + (pct >= 80 ? "pass" : "fail");
+    $("verdict").textContent = pct + "% đúng";
+    $("scoresub").textContent = pct >= 80 ? "Chủ đề này bạn nắm khá chắc." : "Chủ đề này cần ôn thêm.";
+  }
+  $("fill").style.width = "100%";
+  $("revtitle").textContent = wrong.length ? "Các câu làm sai (" + wrong.length + ")" : "Không sai câu nào";
+  var rv = $("review");
+  rv.innerHTML = "";
+  state.items.forEach(function (it, k) {
+    if (it.opts[state.picks[k]].c) return;
+    var d = document.createElement("div");
+    d.className = "rev";
+    var correct = it.opts.filter(function (o) { return o.c; })[0].t;
+    d.innerHTML = "<p></p><p class='yours'></p><p class='ans'></p><small></small>";
+    d.children[0].textContent = it.q;
+    d.children[1].textContent = "Bạn chọn: " + it.opts[state.picks[k]].t;
+    d.children[2].textContent = "Đáp án đúng: " + correct;
+    d.children[3].textContent = it.e;
+    rv.appendChild(d);
+  });
+  show("result");
+}
+
+$("start-exam").addEventListener("click", function () { start("exam"); });
+$("start-all").addEventListener("click", function () { start("all"); });
+$("quit").addEventListener("click", renderHome);
+$("home-btn").addEventListener("click", renderHome);
+$("again").addEventListener("click", function () { start(state.mode, state.topic); });
+$("next").addEventListener("click", function () {
+  if (state.idx >= state.items.length - 1) finish();
+  else { state.idx++; renderQuestion(); window.scrollTo(0, 0); }
+});
+renderHome();
+</script>
+
+</body></html>
